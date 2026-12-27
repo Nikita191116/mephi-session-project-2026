@@ -1,0 +1,127 @@
+    1  student
+    2  ghghh
+    3  whoami
+    4  sudo whoami
+    5  nmcli device status
+    6  nmcli -f NAME,DEVICE connection show --active
+    7  nmcli -f ipv4.method connection show "enp0s3"
+    8  hostnamectl
+    9  ping -c 4 8.8.8.8 | tee ~/ping.out
+   10  cat ~/ping.out
+   11  sudo dnf update -y
+   12  sudo dnf install -y nginx libcap-ng-utils
+   13  rpm -q nginx libcap-ng-utils
+   14  dnf download --destdir=/tmp tcpdump
+   15  ls -lh /tmp/tcpdump*.rpm
+   16  sudo rpm -ivh /tmp/tcpdump*.rpm
+   17  rm -f /tmp/tcpdump*.i686.rpm
+   18  dnf download --destdir=/tmp tcpdump.x86_64
+   19  ls -lh /tmp/tcpdump*.rpm
+   20  sudo rpm -ivh /tmp/tcpdump*.x86_64.rpm
+   21  rpm -q tcpdump
+   22  rpm -q nginx libcap-ng-utils tcpdump
+   23  sudo dnf history | tee ~/dnf.out
+   24  sudo poweroff
+   25  lsblk
+   26  sudo fdisk /dev/sdb
+   27  lsblk
+   28  sudo mkfs.ext4 -L MEPHI_WEB /dev/sdb1
+   29  lsblk -f
+   30  sudo mkdir -p /mephi-web
+   31  echo 'LABEL=MEPHI_WEB /mephi-web ext4 defaults 0 2' | sudo tee -a /etc/fstab
+   32  sudo systemctl daemon-reload
+   33  sudo mount /mephi-web
+   34  findmnt /mephi-web
+   35  df -h /mephi-web
+   36  cat /etc/fstab
+   37  sudo systemctl start nginx
+   38  sudo systemctl enable nginx
+   39  systemctl is-active nginx
+   40  systemctl is-enabled nginx
+   41  curl -I http://localhost/
+   42  sudo journalctl -u nginx -b --no-pager | tee ~/journalctl.out
+   43  sudo groupadd developers
+   44  sudo groupadd -g 4444 curators
+   45  sudo useradd -m -u 5501 -g developers -s /bin/bash user1
+   46  sudo useradd -m -u 5502 -g developers -s /bin/bash user2
+   47  sudo useradd -m -u 5503 -g developers -s /bin/bash user3
+   48  sudo useradd -m -g curators -s /bin/bash curator1
+   49  sudo useradd -m -g curators -s /bin/bash curator2
+   50  sudo mkdir -p /data/mephi-2026
+   51  sudo chown root:developers /data/mephi-2026
+   52  sudo chmod 2770 /data/mephi-2026
+   53  command -v setfacl
+   54  sudo setfacl -m g:curators:r-x /data/mephi-2026
+   55  sudo setfacl -d -m u::rwx,g::rwx,g:curators:r-x,m::rwx,o::--- /data/mephi-2026
+   56  id user1
+   57  id user2
+   58  id user3
+   59  id curator1
+   60  id curator2
+   61  getfacl /data/mephi-2026
+   62  stat /data/mephi-2026
+   63  command -v tcpdump
+   64  sudo chmod u-s /usr/sbin/tcpdump
+   65  sudo setcap cap_net_raw,cap_net_admin=ep /usr/sbin/tcpdump
+   66  sudo getcap /usr/sbin/tcpdump | tee ~/getcap.out
+   67  sudo -u user1 /usr/sbin/tcpdump -i enp0s3 -nn
+   68  getenforce
+   69  getenforce > ~/getenforce.out
+   70  command -v semanage
+   71  sudo semanage fcontext -a -t httpd_sys_content_t '/mephi-web(/.*)?'
+   72  sudo restorecon -Rv /mephi-web
+   73  sudo nginx -T 2>/dev/null | grep -nE '^[[:space:]]*root[[:space:]]'
+   74  sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.bak
+   75  sudo sed -i 's|/usr/share/nginx/html|/mephi-web|g' /etc/nginx/nginx.conf
+   76  sudo nginx -t
+   77  sudo systemctl restart nginx
+   78  sudo nginx -T 2>/dev/null | grep -nE '^[[:space:]]*root[[:space:]]'
+   79  stat /data/mephi-2026 > ~/stat.out
+   80  stat /mephi-web >> ~/stat.out
+   81  getenforce > ~/getenforce.out
+   82  printf '%s\n' '- : (curators) : ALL' '+ : ALL : ALL' | sudo tee /etc/security/mephi-console-access.conf
+   83  sudo cp /etc/pam.d/login /etc/pam.d/login.bak
+   84  sudo sed -i '2i account required pam_access.so accessfile=/etc/security/mephi-console-access.conf' /etc/pam.d/login
+   85  sudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS 90/' /etc/login.defs
+   86  sudo chage -M 90 user1
+   87  sudo chage -M 90 user2
+   88  sudo chage -M 90 user3
+   89  sudo chage -M 90 curator1
+   90  sudo chage -M 90 curator2
+   91  sudo chage -M 90 sol295
+   92  sudo sed -i -E '/^[[:space:]#]*(minlen|dcredit|ucredit|lcredit|ocredit|enforce_for_root)[[:space:]]*(=|$)/d' /etc/security/pwquality.conf
+   93  printf '%s\n' 'minlen = 12' 'dcredit = 0' 'ucredit = 0' 'lcredit = 0' 'ocredit = 0' 'enforce_for_root' | sudo tee -a /etc/security/pwquality.conf
+   94  sudo sed -i -E '/^[[:space:]#]*(minlen|dcredit|ucredit|lcredit|ocredit|enforce_for_root)[[:space:]]*(=|$)/d' /etc/security/pwquality.conf
+   95  grep pam_pwquality /etc/pam.d/system-auth
+   96  sudo sed -i -E '/^[[:space:]#]*(minlen|dcredit|ucredit|lcredit|ocredit|enforce_for_root)[[:space:]]*(=|$)/d' /etc/security/pwquality.conf
+   97  printf '%s\n' 'minlen = 12' 'dcredit = 0' 'ucredit = 0' 'lcredit = 0' 'ocredit = 0' 'enforce_for_root' | sudo tee -a /etc/security/pwquality.conf
+   98  grep pam_pwquality /etc/pam.d/system-auth
+   99  sudo passwd user1
+  100  sudo passwd user2
+  101  sudo passwd user3
+  102  sudo passwd curator1
+  103  sudo passwd curator2
+  104  sudo passwd user1
+  105  sudo passwd user2
+  106  sudo passwd user3
+  107  sudo passwd curator1
+  108  sudo passwd curator2
+  109  echo 'Hello from Student: 295' | sudo tee /mephi-web/index.html
+  110  sudo chmod 644 /mephi-web/index.html
+  111  sudo restorecon -v /mephi-web/index.html
+  112  curl http://localhost/
+  113  curl http://localhost/ > ~/curl.out
+  114  sudo journalctl -u nginx -b --no-pager > ~/journalctl.out
+  115  clear
+  116  curl http://localhost/
+  117  spectacle -b -n -o ~/mephi-screenshot.png
+  118  ls -lh ~/mephi-screenshot.png
+  119  ping -c 4 8.8.8.8 > ~/ping.out
+  120  stat /data/mephi-2026 > ~/stat.out
+  121  stat /mephi-web >> ~/stat.out
+  122  sudo getcap /usr/sbin/tcpdump > ~/getcap.out
+  123  sudo dnf history > ~/dnf.out
+  124  sudo journalctl -u nginx -b --no-pager > ~/journalctl.out
+  125  getenforce > ~/getenforce.out
+  126  curl -s http://localhost/ > ~/curl.out
+  127  history > ~/history.out
